@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html data-page-node-id="bp1bfRNCJDqCzDOigKi2rt" lang="zh-CN">
+<head data-page-node-id="g6qgDS4ymJGEYEqQjw4v7J">
+<script data-page-node-id="24WMkeOGjOtmBAdmkv2OOy" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="K1aYH8jzoFFzm6lPUbIPV3" charset="UTF-8">
+<meta data-page-node-id="MDNuHrBwYSmTjgeZgde7QP" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="MBE0WcpKVpEhAWe22ofxZB" data-pnid-children="GjZsf9ho5WIG9TzvZWUaYx">智学助手 · 基于AI的课程学习辅助系统</title>
+<style data-page-node-id="b32D3qmZrlBoMpagWyXjWf" data-pnid-children="TXFhoiFapaK2pAB71BAinl">
+  :root{
+    --bg:#f5f7fb; --surface:#ffffff; --surface-2:#f8faff; --line:#e5e9f3;
+    --ink:#1f2940; --ink-2:#5a6783; --ink-3:#8a96ad;
+    --brand:#3b5bdb; --brand-2:#6741d9; --brand-soft:#eef2ff;
+    --ok:#0ca678; --ok-soft:#e6fcf5; --warn:#e67700; --warn-soft:#fff4e6;
+    --err:#e03131; --err-soft:#fff0f0; --shadow:0 2px 12px rgba(31,41,64,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:236px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:22px 20px 16px}
+  .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;box-shadow:0 4px 12px rgba(59,91,219,.28)}
+  .brand h1{margin:0;font-size:16px;letter-spacing:.2px}
+  .brand p{margin:0;font-size:11px;color:var(--ink-3)}
+  .nav{padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+  .nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px 12px;border-radius:9px;text-align:left;color:var(--ink-2);font-weight:500;transition:.15s}
+  .nav button:hover{background:var(--surface-2);color:var(--ink)}
+  .nav button.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .nav .ico{width:18px;text-align:center;font-size:15px}
+  .side-foot{margin-top:auto;padding:16px;border-top:1px solid var(--line)}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+  .stat b{display:block;font-size:17px;color:var(--brand)}
+  .stat span{font-size:11px;color:var(--ink-3)}
+  .mode-badge{margin-top:12px;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-2);background:var(--ok-soft);color:var(--ok);padding:7px 10px;border-radius:8px;font-weight:600}
+  .mode-badge.online{background:var(--brand-soft);color:var(--brand)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+  .topbar h2{margin:0;font-size:16px;font-weight:600}
+  .topbar .sub{font-size:12px;color:var(--ink-3);margin-left:10px}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .btn{border:1px solid var(--line);background:var(--surface);padding:7px 13px;border-radius:8px;font-size:13px;font-weight:500;transition:.15s}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#2f4bc4;color:#fff}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .content{padding:24px 28px 40px;max-width:1100px;width:100%;margin:0 auto}
+  .view{display:none}
+  .view.active{display:block}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .card-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .card-h h3{margin:0;font-size:15px}
+  .card-h p{margin:2px 0 0;font-size:12px;color:var(--ink-3)}
+  .card-b{padding:20px}
+  .hero{background:linear-gradient(120deg,#eef2ff 0%,#f3f0ff 55%,#e6fcf5 100%);border:1px solid #dfe5fb;border-radius:16px;padding:22px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .hero h3{margin:0 0 6px;font-size:20px}
+  .hero p{margin:0;color:var(--ink-2);font-size:13px;max-width:620px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid #d9e0f5;background:#fff;padding:6px 12px;border-radius:999px;font-size:12px;color:var(--brand);transition:.15s}
+  .chip:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .chat-wrap{display:grid;grid-template-columns:1fr 270px;gap:18px}
+  .chat-box{height:460px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;background:var(--surface-2)}
+  .msg{display:flex;gap:10px;max-width:92%}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .avatar{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700}
+  .msg.ai .avatar{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff}
+  .msg.user .avatar{background:#dbe4ff;color:var(--brand)}
+  .bubble{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;white-space:pre-wrap;word-break:break-word}
+  .msg.user .bubble{background:var(--brand);border-color:var(--brand);color:#fff}
+  .bubble .src{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;color:var(--ink-3)}
+  .bubble .tag{display:inline-block;background:var(--brand-soft);color:var(--brand);padding:1px 7px;border-radius:5px;margin:0 4px 4px 0;font-size:11px}
+  .composer{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+  .composer textarea{flex:1;resize:none;height:56px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;background:var(--surface-2)}
+  .composer textarea:focus{border-color:var(--brand);background:#fff}
+  .composer .send{width:82px;border-radius:10px;font-weight:600}
+  .side-panel{padding:18px}
+  .side-panel h4{margin:0 0 10px;font-size:13px}
+  .side-panel .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px;color:var(--ink-2)}
+  .side-panel .kv b{color:var(--ink)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:var(--ink-2)}
+  .field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none;background:var(--surface-2)}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--brand);background:#fff}
+  .field textarea{min-height:96px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .hint{font-size:11px;color:var(--ink-3);margin-top:5px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .k-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .k-card{padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:var(--surface);transition:.15s;cursor:pointer}
+  .k-card:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .k-cat{font-size:11px;color:var(--brand);font-weight:600;background:var(--brand-soft);display:inline-block;padding:2px 8px;border-radius:5px;margin-bottom:6px}
+  .k-card h4{margin:0 0 4px;font-size:14px}
+  .k-card p{margin:0;font-size:12px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .searchbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .searchbar input{flex:1;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;outline:none}
+  .searchbar input:focus{border-color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-weight:600;color:var(--ink-2);background:var(--surface-2)}
+  .quiz-q{font-weight:600;font-size:15px;margin-bottom:14px}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);padding:10px 13px;border-radius:9px;margin-bottom:8px;transition:.15s}
+  .opt:hover{border-color:var(--brand)}
+  .opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+  .opt.wrong{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+  .explain{margin-top:12px;padding:12px 14px;border-radius:9px;background:var(--brand-soft);font-size:13px}
+  .bar{height:7px;background:#edf0f8;border-radius:99px;overflow:hidden;margin:8px 0}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:99px;transition:.3s}
+  .alert{padding:10px 13px;border-radius:9px;font-size:12px;margin-bottom:14px}
+  .alert.info{background:var(--brand-soft);color:var(--brand)}
+  .alert.ok{background:var(--ok-soft);color:var(--ok)}
+  .alert.warn{background:var(--warn-soft);color:var(--warn)}
+  .modal-bg{position:fixed;inset:0;background:rgba(24,33,56,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:14px;max-width:600px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .mini-tag{font-size:11px;background:var(--surface-2);border:1px solid var(--line);padding:2px 7px;border-radius:5px;color:var(--ink-2)}
+  .switch{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .switch input{width:16px;height:16px;accent-color:var(--brand)}
+  @media(max-width:900px){
+    .sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;overflow-x:auto}
+    .brand{padding:12px 14px;white-space:nowrap}
+    .nav{flex-direction:row;padding:8px;white-space:nowrap}
+    .nav button{width:auto;padding:8px 10px}
+    .side-foot{display:none}
+    .app{flex-direction:column}
+    .chat-wrap,.grid-2{grid-template-columns:1fr}
+    .content{padding:16px}
+    .topbar{padding:0 16px}
+  }
+</style>
+</head>
+<body data-page-node-id="BTS4yatMiuUyYCFDvyI0YJ">
+<div data-page-node-id="QTLXmdiPKJcu3JArK5xjLk" class="app">
+  <aside data-page-node-id="R2zZmHy9udha8vy5lIjIKO" class="sidebar">
+    <div data-page-node-id="Hh6lBU4VrM4eWAyufcy8yY" class="brand">
+      <div data-page-node-id="4f8HOz3VN4FH80AkPk5xkD" class="logo"><!--pnid:1x65a5sPvhp8q72e7AM7L6-->智</div>
+      <div data-page-node-id="4sc1fBMpzulDlkqN9PemwI"><h1 data-page-node-id="hxkImEwRt3vp1NMFgDw9bK"><!--pnid:38aphAjKcM5lfbblxHnPhg-->智学助手</h1><p data-page-node-id="LW5zmv1ajzChD44xcp66Bx"><!--pnid:DPRCoH3fp6mmXXR3R1R24R-->AI 课程学习辅助系统</p></div>
+    </div>
+    <nav data-page-node-id="l5XlAgqT4Cv5HZr69JKwxc" class="nav" id="nav">
+      <button data-page-node-id="qSxD3HOg48hJxDtpCkg992" class="active" data-view="chat"><span data-page-node-id="LmW8N9FuZI2408IYa5IjyT" class="ico"><!--pnid:RuO50ZAnh3l1W4v9UOtMPk-->💬</span><!--pnid:SzebjupyHI6kdOYwwDsbVC-->智能问答</button>
+      <button data-page-node-id="Kh1eTezCcvhrq6fd6dq0eK" data-view="knowledge"><span data-page-node-id="7Qv6OJCiJoVXYIzvhofFDq" class="ico"><!--pnid:pGbJEORDEO568fQdCwf24g-->📚</span><!--pnid:s4I8qcrEXjsw2qNCsnKgDj-->知识库</button>
+      <button data-page-node-id="Hvntnzivz8k2hSYIZSQdSJ" data-view="prompt"><span data-page-node-id="6Hs7Y3bz6V5R7JcKKESDd5" class="ico"><!--pnid:CfKakL2xwGxOi14n5izdyG-->✍️</span><!--pnid:xFpISsTUsnZlCXwQBlOYKZ-->提示词工坊</button>
+      <button data-page-node-id="9eyMmlKxETZ7xOLirBmha2" data-view="plan"><span data-page-node-id="wkAi7UznveKNWJ2aXYlfQQ" class="ico"><!--pnid:qo5QZZFH2wUeEkOVaw0Zfc-->🗓️</span><!--pnid:UyUUgrENJKD820JE5gOHDi-->学习计划</button>
+      <button data-page-node-id="HLHMWnp5x0obW0ClmpdXqb" data-view="quiz"><span data-page-node-id="Z8JgniPTs1TLFFjnoDXddH" class="ico"><!--pnid:5j2s4HCJmrtO9LlO2P4heA-->✅</span><!--pnid:GkjcAUsMHOlh6hp1dTOhQi-->随堂测验</button>
+      <button data-page-node-id="zDU1OH6XNXDCQrjIg2jJbX" data-view="config"><span data-page-node-id="rkKyzWAkrj9xhqFAYtaJHy" class="ico"><!--pnid:0VPErGob23zp7mpeUjm5u8-->⚙️</span><!--pnid:cVkJDg3xyH77uDBOIjwKG7-->模型配置</button>
+    </nav>
+    <div data-page-node-id="P8tmlmiHIh1ud8pwFpfnQc" class="side-foot">
+      <div data-page-node-id="s8weP3UrGNsHXnTUXXyGIO" class="stat-grid">
+        <div data-page-node-id="UmrMrxB2TgkhuXeyugySGX" class="stat"><b data-page-node-id="s2tc5CgrPVj6CchdGEqiu2" id="stK"><!--pnid:xNO5MxwRXUACRTxEKE28CX-->0</b><span data-page-node-id="d1vkSZWCE1tLANkbpE8ZXd"><!--pnid:WgpG5p8h2mZY0igIBqsj4s-->知识点</span></div>
+        <div data-page-node-id="SHGVezjlQEn9pmcPlHysuk" class="stat"><b data-page-node-id="UQz1IgoeqRCGX5XAf5PBmC" id="stQ"><!--pnid:btNfFkICFf0ag3v5Y1qP3o-->0</b><span data-page-node-id="oDEap9U7iCD50sSdrhMDIK"><!--pnid:Oe0byyDYh6Oau1kHxhXDfX-->测验题</span></div>
+        <div data-page-node-id="TtYLNFgHjHLn3IbRivX46i" class="stat"><b data-page-node-id="bZcdiZWeYSYBO6dd3S9fEh" id="stT"><!--pnid:R9QTDtWy93LtcCrbRaLu5S-->0</b><span data-page-node-id="iUmTzM5Ok74MdLwWXvjPK2"><!--pnid:m8CytOsgLYP2bOIx4ZxHx7-->问答轮次</span></div>
+        <div data-page-node-id="IXe1fIp0jHlFd1ewFKE9u8" class="stat"><b data-page-node-id="Q6fSpdOZlMBxSUStxKvMMi" id="stM"><!--pnid:mo8LpggURKRilHfmbcdVow-->0</b><span data-page-node-id="mwcu6BnKQtRmWShbLl4RH6"><!--pnid:mIdSyTJQOThYM6IJBKfXM7-->已掌握</span></div>
+      </div>
+      <div data-page-node-id="pQ492nUiUfvPYqOqqZQ7X5" class="mode-badge" id="modeBadge"><span data-page-node-id="DGJiW4ETmo1bJrqBsX53zx" class="dot"></span><span data-page-node-id="nDJlJRn4oIJNXiUdhhmNdH"><!--pnid:fOCOm3HGm9g1rCkTNy2yQJ-->本地知识引擎</span></div>
+    </div>
+  </aside>
+
+  <div data-page-node-id="dzmPAn5zk6Bsqi2hxOJg2J" class="main">
+    <header data-page-node-id="aMIe3ZXLkRBuLYhRYcFwpC" class="topbar">
+      <div data-page-node-id="Ma1FNUooGtcxpxktb2q0oF"><h2 data-page-node-id="fdsfx7mx80WQDyi6tb01Nn" id="viewTitle"><!--pnid:VvqZBCZa94q5YwDjtAmt5W-->智能问答</h2><span data-page-node-id="Iih8j8q9AVlI3WK0lRZlQU" class="sub" id="viewSub"><!--pnid:TiPe2t1j4cfXirgEjpqEtd-->基于课程知识库的检索增强问答</span></div>
+      <div data-page-node-id="UNbtNAPoaZSbohIXq3MEqD" class="top-actions">
+        <button data-page-node-id="6Fmu5MTyWQBi78zWxtjKIf" class="btn sm" id="btnReset"><!--pnid:vUsVL4PJHFXK2TJw8tce7b-->重置数据</button>
+        <button data-page-node-id="YHX4nIvroYQeqSgPiqc1fr" class="btn primary sm" id="btnQuick"><!--pnid:OkDTYUIi5Poy2hVH2lNFs9-->快速提问</button>
+      </div>
+    </header>
+
+    <main data-page-node-id="2LNx4GFq26iUkA3piXwrB8" class="content">
+      <!--pnid:ul5W6zM3kV9LRRD0kC42bs--><!-- 智能问答 -->
+      <section data-page-node-id="t4JdPGiGL97Q80y07zLlFl" class="view active" id="view-chat">
+        <div data-page-node-id="ljFOwqFy8QuIzsqHbSeUCf" class="hero">
+          <div data-page-node-id="6PFd2Z9nnz1lh1TFzuFOzW">
+            <h3 data-page-node-id="gl55V1Paw2wa0RdupveU90"><!--pnid:FdG2DadpTsQZEydJFbmoAQ-->你好，我是智学助手 👋</h3>
+            <p data-page-node-id="FZmH3r0IcS5cb8MdZm7OMI"><!--pnid:XD8LJNMQOpAzDM9DyyCcwZ-->围绕《人工智能导论》课程答疑、梳理知识脉络、生成学习计划。未配置大模型 API 时使用本地知识引擎，回答可追溯至具体知识点；配置 API 后可切换为在线大模型模式。</p>
+          </div>
+          <div data-page-node-id="CXxJradFzWxiUsRbQvYSks" class="chips" id="quickChips"></div>
+        </div>
+        <div data-page-node-id="W3u0bTWViOjWdUGTXOLZ4R" class="chat-wrap">
+          <div data-page-node-id="a19tw6KZetIpFtBuo1HbRx" class="card">
+            <div data-page-node-id="iNVclK8doVG7EoF5CBfiJj" class="card-h"><div data-page-node-id="TSXt0KTwlC84EHyjokhFNm"><h3 data-page-node-id="EADZRTPX8LmOvfkElpYPS0"><!--pnid:dDHdlxEDWqwouJBMKhxQcQ-->对话窗口</h3><p data-page-node-id="wqUwS44Dy4p6XBQrd6BeL7" id="chatMeta"><!--pnid:48sWOo4vGMwtwYHF9xpzWY-->环境问题 · 检索增强 · 引用可溯</p></div><button data-page-node-id="5QUMPK9YYAlCLyNISiF6bE" class="btn sm" id="btnClearChat"><!--pnid:hGw6vFKViafZ6uMOUu9xPP-->清空对话</button></div>
+            <div data-page-node-id="nrbgRxEFWoomeWdMSoHPDV" class="chat-box" id="chatBox"></div>
+            <div data-page-node-id="QW7greQHNRmIJ9LWys0nhJ" class="composer">
+              <textarea data-page-node-id="NrAzj6mcupSNboVtF7aExt" id="chatInput" placeholder="请输入关于人工智能导论的问题，例如：什么是检索增强生成 RAG？"></textarea>
+              <button data-page-node-id="ltbBzjqi4cfrJ8dPzAaXz9" class="btn primary send" id="btnSend"><!--pnid:9jZ8v714kvv6f20PYQD4XA-->发送</button>
+            </div>
+          </div>
+          <div data-page-node-id="PdWw8iMCO3svqh9tGlJMTV" class="card side-panel">
+            <h4 data-page-node-id="WJk8sg6stGLHT2EgczxkbJ"><!--pnid:E9d5yP2ZTykR6Jjiw54TYX-->会话信息</h4>
+            <div data-page-node-id="ujVshYY3fdPoZp6qoTCudQ" class="kv"><span data-page-node-id="7tYIE782hTcV4H6fakoHft"><!--pnid:kuacK8ri1dPJojUUYoeXca-->当前模式</span><b data-page-node-id="v0Ovb3L50CVmBgNMCyva6g" id="pMode"><!--pnid:ycAZHEdEeVkcYEDaUEAMJZ-->本地知识引擎</b></div>
+            <div data-page-node-id="6NmsP00iBYlCRKnUajgGIG" class="kv"><span data-page-node-id="L93BFzb8f833dujSL5EQ3G"><!--pnid:lYnT8T0M95nfezpLoVqJNj-->检索策略</span><b data-page-node-id="agsVisjQMu7enFPzZD2PhA"><!--pnid:fnHryr4tgujou8LaceQFYo-->关键词 + 语义加权</b></div>
+            <div data-page-node-id="AtRBtRtIMa9quG6W2uzbm2" class="kv"><span data-page-node-id="JaLk4tF35kXPoflafPNu84"><!--pnid:IX52KiOKSwOFsTUVbnpqCv-->知识来源</span><b data-page-node-id="oR8jj79dDEgGa4Y2hAgEtS" id="pSrc"><!--pnid:2r1tE5hig0kjwpnF74UGaK-->课程知识库 v1.0</b></div>
+            <div data-page-node-id="TysIbZcu9NwWGgqeuyZsKk" class="kv"><span data-page-node-id="cC6TgIbhcdn2UqeHPj2vcv"><!--pnid:Vhql9QIInDmddUeU32zZ7V-->本轮问答</span><b data-page-node-id="cxBYDjyVmSNW4Pr02oR0VG" id="pTurns"><!--pnid:mIhToa2dlG1FF8rzCCb7DB-->0 轮</b></div>
+            <h4 data-page-node-id="tDbTbB6NQuGSq4WhDfm2jL" style="margin-top:18px"><!--pnid:kO7JvA8nQK8ANqO795Bp3O-->回答风格</h4>
+            <div data-page-node-id="bnxaujtQT15dDHJz2LCtQP" class="field"><select data-page-node-id="rdubYbvNGDMkWpSOhB1O24" id="styleSel">
+              <option data-page-node-id="4bAR0wUU83tcVUBvAtuQ6u" value="teach"><!--pnid:gN0ZbAeYCtVlpewGqLKxHo-->教学式（定义 + 要点 + 示例）</option>
+              <option data-page-node-id="gNnnAiEf3Jqv8gQGexjVAU" value="brief"><!--pnid:TxyGfaAJhrkA3oat53WtZZ-->简洁式（核心结论）</option>
+              <option data-page-node-id="FYReY5WUxHK4zWgvCG8yVE" value="detail"><!--pnid:dC9fgwdaTJRO59bkNFriMn-->详细式（含延伸对比）</option>
+            </select></div>
+            <div data-page-node-id="ISd9bamCbzi4NpXZ10syV6" class="alert info" style="margin:0"><!--pnid:PDm951DGE3BBv9ZBi9Uhho-->回答依据本地知识库生成，覆盖 20 个课程核心知识点；涉及事实性结论请结合教材核对。</div>
+          </div>
+        </div>
+      </section>
+
+      <!--pnid:12JF1QzkHvArRF698qLkV7--><!-- 知识库 -->
+      <section data-page-node-id="LvE54AR1aTnlJs5E2N4Zhv" class="view" id="view-knowledge">
+        <div data-page-node-id="ESuitoPYyLXU1eNrFDkfH4" class="searchbar">
+          <input data-page-node-id="NRVUKkSBAY3KJde0yF9s09" id="kSearch" placeholder="搜索知识点标题、关键词或摘要…">
+          <select data-page-node-id="v4r0oZIxSpfDw1YUCT3rnm" id="kCat" style="border:1px solid var(--line); border-radius:9px; padding:9px 12px; outline:none"></select>
+          <button data-page-node-id="pOZdkEogV1mnwnlukxjiXN" class="btn" id="btnKReset"><!--pnid:L4tb3g6nubNbVh7GCTKT5B-->重置筛选</button>
+        </div>
+        <div data-page-node-id="ETjxT6MXt2fc3fdG33i9h6" class="k-list" id="kList"></div>
+      </section>
+
+      <!--pnid:wcFWMBwWEPtDj0HeLl3GxJ--><!-- 提示词工坊 -->
+      <section data-page-node-id="hz5Fy5eluNNoYXRQrcY1Vu" class="view" id="view-prompt">
+        <div data-page-node-id="7ene9jUGmGHnRnoyEtzHb5" class="grid-2">
+          <div data-page-node-id="uT63OLYhF2Bu0d6XffCnJg" class="card">
+            <div data-page-node-id="GRidbaLP5sM3SyjFN2RMaG" class="card-h"><div data-page-node-id="AdVRVZHZlsa3rpIeihE9v6"><h3 data-page-node-id="RrLKpAv9FAxvYDoVbm1WIl"><!--pnid:Q25Xph7Xcj6bBaXsXSkc2u-->提示词配置</h3><p data-page-node-id="pfCjWkeofFQek6T8jmnIfT"><!--pnid:UjNw2AaExE2kC8yFrm655t-->观察角色设定、任务约束与输出格式对结果的影响</p></div></div>
+            <div data-page-node-id="n747AelNAp8DyC5jnYh1h7" class="card-b">
+              <div data-page-node-id="53P7QdHjx5heihhMqkdGvP" class="field"><label data-page-node-id="JATzVrxFPuWYiRI9ZFPS4p"><!--pnid:donfj99FleiSYJdmQmAkYC-->系统提示词（角色 + 约束 + 输出格式）</label><textarea data-page-node-id="VMSV7BsrZH60E11LFzsjfO" id="sysPrompt"></textarea></div>
+              <div data-page-node-id="mN9IpHxGEx1xzcM1fKode1" class="field"><label data-page-node-id="5EUjCl24knIevYTaZcGAsK"><!--pnid:QapBy8mUg0xC88lIZjJ9zP-->用户问题</label><input data-page-node-id="lokQykMI6AHFSbYA7s9n4Z" id="pQuestion" value="请解释大语言模型中的提示词工程及其设计原则"></div>
+              <div data-page-node-id="0k8ArmUtGej5IN35WLwLsw" class="field"><label data-page-node-id="0zitkI7kUhCrRqwkMS9tfz"><!--pnid:wk83YLicxFTIzT6VSC8Jnv-->回答风格模板</label><select data-page-node-id="0iMlB5Wq8nIeDRgNYQ3BoT" id="pTpl">
+                <option data-page-node-id="h2gU2IB5EDS6ABEaLpkqe3" value="teach"><!--pnid:4oOtrXCs6fPyWLRoUDW090-->教学式：定义 → 要点 → 示例</option>
+                <option data-page-node-id="UT19BMyFYCo86MbCv11kgH" value="brief"><!--pnid:CCLNptqlWyUnqUxoAflMho-->简洁式：一句话结论</option>
+                <option data-page-node-id="33GYTZqNIIZ4KIyFz9pGEi" value="detail"><!--pnid:aAFufON5PiodVeLwPd9mQP-->详细式：定义 → 要点 → 对比 → 示例</option>
+              </select></div>
+              <div data-page-node-id="DHlhmw4ncz8Z1KIiNL0lUp" style="display:flex; gap:8px"><button data-page-node-id="yBepjsuRHxeZ4a5XEH443Y" class="btn primary" id="btnPreviewPrompt"><!--pnid:kba6MCNW8juJkkZtsOl4nv-->生成最终提示词</button><button data-page-node-id="M2mYlfu7Ju2LjamOY0J6co" class="btn" id="btnRunPrompt"><!--pnid:OozY6kjpStyJo5uTbSILYf-->用本地引擎试答</button></div>
+            </div>
+          </div>
+          <div data-page-node-id="SbXbmcTuBueAORnTIMUJTK" class="card">
+            <div data-page-node-id="JzR8EsRbCjkjrGNWa84FYD" class="card-h"><div data-page-node-id="z7ZBEUW7wxajIYPY2VHqL2"><h3 data-page-node-id="2qw4rpDDl3I7FYx13nF1gf"><!--pnid:ew4SeQ93Ph3wBFYDpqwMgI-->输出预览</h3><p data-page-node-id="iy1JbFftb2rJsH7cepv5Wb" id="promptState"><!--pnid:0YDGIwE8gNKZn0D0yFVAmZ-->等待执行</p></div><button data-page-node-id="8g4RfsUUl6RZDbRpT4Rcnk" class="btn sm" id="btnCopyPrompt"><!--pnid:dBuaPGPzTw07sEUKos4ZXo-->复制</button></div>
+            <div data-page-node-id="w6fZ1pF7FNlJzv9IcVJlhJ" class="card-b" id="promptOut" style="white-space:pre-wrap; min-height:340px; font-size:13px"><!--pnid:lybLQAq5abdhInYcKk2dIU-->点击左侧按钮，查看「系统提示词 + 用户问题」组装后的完整提示词与检索增强上下文。</div>
+          </div>
+        </div>
+      </section>
+
+      <!--pnid:Qi79JDt16mZZIr8blPMSX3--><!-- 学习计划 -->
+      <section data-page-node-id="gzZpL02HoTZLN9Kp2fKOkA" class="view" id="view-plan">
+        <div data-page-node-id="zBEpGUMkvdowVBAdtKVnS0" class="card">
+          <div data-page-node-id="scn80mWIHlN19rCLx6JegM" class="card-h"><div data-page-node-id="w00aprOGTAUGI35ugovdQt"><h3 data-page-node-id="l5bWGajpFzVI5yXjQXmtkL"><!--pnid:zZ1yCdeLfOExGw5flYkh5s-->个性化学习计划生成器</h3><p data-page-node-id="KtlDOhTiFpugvu7yI7FoP0"><!--pnid:lLFmdjcaarkvE04bt8VEu2-->根据目标、基础与每周投入时间，从课程知识库自动编排学习路径</p></div></div>
+          <div data-page-node-id="ddyr4NROtnxXoEOSTjA197" class="card-b">
+            <div data-page-node-id="jEQkZOCWKwqNfAnGXm0kTu" class="grid-2">
+              <div data-page-node-id="mQzCfAGwVHAvqpx8fslcjC" class="field"><label data-page-node-id="ZRzn7LGoztIJMQllvmBWgw"><!--pnid:aRCKVMrySnXPVvfQ5FJlMA-->学习目标</label><input data-page-node-id="ZqGMa9pmXUW0LwigkQ0JZS" id="planGoal" value="系统掌握人工智能导论核心知识并具备 AI 应用开发能力"></div>
+              <div data-page-node-id="96lx5CVSTzH0ueN1TpjTWI" class="field"><label data-page-node-id="P07CtB5RAzSRUCkiQHl7Q2"><!--pnid:4R3zd5zQdAr0X8H8MCrllh-->当前基础</label><select data-page-node-id="CCBt1dRevvKuQlQzTF9gZ5" id="planLevel"><option data-page-node-id="gIvb0tqRRJrgeULr42Itgy" value="0"><!--pnid:SFbIWNiyUXHGImSG2kXD6G-->零基础</option><option data-page-node-id="qqe2moz6Zf39JYdL18bjsV" selected value="1"><!--pnid:pKPEQku1OxgxmjJdiUgtbp-->有一定编程基础</option><option data-page-node-id="p0m6a3JY7HQvDCd0XKij7a" value="2"><!--pnid:LS6peYNkLOZIOvpVR7nypI-->已学过部分课程</option></select></div>
+              <div data-page-node-id="FySYlCLVPlb1iNh3Eqgn1C" class="field"><label data-page-node-id="V2c1tkyAxgzgkW900XaVGl"><!--pnid:4VMQHw6hlorme7o7p3zoD1-->计划周数</label><input data-page-node-id="8BCVTsDjKnDglhK9Zmqf9y" id="planWeeks" max="16" min="2" type="number" value="8"></div>
+              <div data-page-node-id="PicjKSD2fAzBcqO5Vcgq8s" class="field"><label data-page-node-id="xngsy2ycI3ef9ZXoAvm3vF"><!--pnid:xliaVArnWmaFUl9EHb6Mv0-->每周投入（小时）</label><input data-page-node-id="58PxdwLtcM04XOMLYRqn4j" id="planHours" max="30" min="1" type="number" value="6"></div>
+            </div>
+            <button data-page-node-id="j6cuKBq5rf4DZJjVYzrvys" class="btn primary" id="btnGenPlan"><!--pnid:3XBhbL69uI0HNMnx04nuSd-->生成学习计划</button>
+            <div data-page-node-id="Y7fJrYWriIryjplNhx5Cgh" id="planResult" style="margin-top:18px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!--pnid:z9luZffOSwa6l2wEaVSLWb--><!-- 随堂测验 -->
+      <section data-page-node-id="0Y53whEUh5o8v2wwqwQxf0" class="view" id="view-quiz">
+        <div data-page-node-id="LjEyu3soTIxMEHaLdqwBjx" class="card">
+          <div data-page-node-id="VdjvSq5t8nUvHeqHFZZehF" class="card-h"><div data-page-node-id="wB3KFDwwZhjgAuiZkTUGJu"><h3 data-page-node-id="MKzOoPaGYqEAySZ6Qhua1m"><!--pnid:bLXsRAaLIfUO7eCv0zOHih-->随堂测验</h3><p data-page-node-id="hsyU1KtiXwR8h4teWgvVCI" id="quizMeta"><!--pnid:kBgMjGqsoTawmSJbvacfUG-->共 12 题 · 单选 · 即时反馈与解析</p></div><button data-page-node-id="ElJ0tJx31fiFdkJockCljO" class="btn sm" id="btnQuizRestart"><!--pnid:LMjvPjjWJiFo1forQp1FlL-->重新测验</button></div>
+          <div data-page-node-id="PZ5AgNFpxMhxv3emq4vMnc" class="card-b">
+            <div data-page-node-id="b9lplQ3HUyQv2VFoj4rhyU" class="bar"><i data-page-node-id="ofjRUNS7HMGJ0b035iK4Y3" id="quizBar" style="width:0%"></i></div>
+            <div data-page-node-id="aOAev4Ti8J7cgfBcMK3YPj" id="quizArea" style="margin-top:16px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!--pnid:Aw0Y3hOZYuVVP0cUI9XfLq--><!-- 模型配置 -->
+      <section data-page-node-id="4aBz7lZfZbaBREWxOOzluG" class="view" id="view-config">
+        <div data-page-node-id="xsKzveTSEpth2ajGcBrmEP" class="grid-2">
+          <div data-page-node-id="zQamZ4YfFrNZSv0NOCRVpy" class="card">
+            <div data-page-node-id="ko5fJjUjfAngk0Nnizho63" class="card-h"><div data-page-node-id="ITDQ8eipuBWvVWxbAxhvs9"><h3 data-page-node-id="8joFiaafwq8Shrxc3KnR4D"><!--pnid:ACHX64jDeWBNNYrwvhQhRp-->大模型 API 配置（可选）</h3><p data-page-node-id="p0bQGcxEyUes3ZeQ3izpkj"><!--pnid:lxFQ9YDB0xkX2BM04LOkir-->兼容 OpenAI Chat Completions 接口；留空即使用本地知识引擎</p></div></div>
+            <div data-page-node-id="Xvd70ruVvYhZQRYEui3opT" class="card-b">
+              <div data-page-node-id="t036znhDbsXF3qNczVqpSv" class="alert info"><!--pnid:y0eJiD0r3CaNvCCR1swMYk-->配置仅保存在当前浏览器 localStorage，不会上传到任何第三方服务器。无 API Key 时系统全部功能仍可正常使用。</div>
+              <div data-page-node-id="ImtW9eCpPmgsOvMwsQ11VY" class="field"><label data-page-node-id="pQWO9EFTG4L0DU2fftgIU6"><!--pnid:4MkDMUbVuZMdEISfDowZ7d-->启用在线大模型模式</label><label data-page-node-id="dgjdYJhI7a5xqah1s34DgQ" class="switch"><input data-page-node-id="1zISqk3ZrkdglIEhpbTee7" id="cfgOnline" type="checkbox"><!--pnid:Djc7gya1UuKdZ8tfsLF8uB--> 使用远程 API 回答智能问答</label></div>
+              <div data-page-node-id="sKvjeske671mPi9CBp0Q5Q" class="field"><label data-page-node-id="pJDPqzp5WtXhyKru5tevBs"><!--pnid:j4n7TNmNo9QH5y6xVE7OvO-->API Base URL</label><input data-page-node-id="EE5gSlUBJi1tRfMVDji5z6" id="cfgBase" placeholder="https://api.example.com/v1"></div>
+              <div data-page-node-id="eTiLeQi46yRY8hZuvJkjGL" class="field"><label data-page-node-id="iDu85Kt0QyHvt3gWT0y9pP"><!--pnid:YPBmI6vPCWI0a0ngrLekqs-->API Key</label><input data-page-node-id="KkmRUwdGNcH6z7L93LWqnW" id="cfgKey" placeholder="sk-..." type="password"></div>
+              <div data-page-node-id="BOsFdmK0cnxhLxeibiROke" class="field"><label data-page-node-id="5QP8LPzhAoTJGUPkf3LYqo"><!--pnid:ocWobTTPtIxwlhSDTBxNmx-->模型名称</label><input data-page-node-id="THIQELCnb8vCKeldPVs4dv" id="cfgModel" placeholder="gpt-4o-mini / qwen-plus / deepseek-chat"></div>
+              <button data-page-node-id="D80rP8Mf6F496cKat71wkn" class="btn primary" id="btnSaveCfg"><!--pnid:pWAMdDpUAy2LFbtFrSj1yE-->保存配置</button>
+              <button data-page-node-id="vgWpQq5fFYB6imlOuH3Uk1" class="btn" id="btnClearCfg"><!--pnid:HJu9hmaQrFsdSLgNoLQjkK-->清空配置</button>
+            </div>
+          </div>
+          <div data-page-node-id="dQSqPPAWY6r9HmUeEg2AqJ" class="card">
+            <div data-page-node-id="VL7EnEYWU7ulSIR4Dc3bmw" class="card-h"><div data-page-node-id="oeOcvM1GmZA6cVYCqjsv4R"><h3 data-page-node-id="Q4vccbvoHtJ09oI4SvQByR"><!--pnid:ALRDaQas9Q0LltqM8EM5SK-->系统说明</h3><p data-page-node-id="7K3l1CwVdJs6U1JELl0wOg"><!--pnid:ONGN1Yxzg0KOCsbqw4B9Sx-->《基于AI的课程学习助手系统设计与实现》</p></div></div>
+            <div data-page-node-id="gIBy9912zq7if97PEBwWr9" class="card-b">
+              <div data-page-node-id="H2YquVm2nZhTN7TziznrFk" class="kv"><span data-page-node-id="3bYSTfxkktRl5PrORlTZpe"><!--pnid:onlwPJRigzmKqGrqDfcrXd-->前端技术</span><b data-page-node-id="181goqhagvVMR8vNHMJJPE"><!--pnid:Jdm9GUXCxE51peZ1TXS3ZZ-->HTML5 + CSS3 + 原生 JavaScript</b></div>
+              <div data-page-node-id="jEq5eNISqI9eVsUPYDuOBe" class="kv"><span data-page-node-id="KPayLMiytBRYxPlvdGnTP1"><!--pnid:d1ej2cOc1ucOVNQa4GpMfX-->AI 能力</span><b data-page-node-id="vY1UQCRZfeGrTMHogZhy7l"><!--pnid:FR5FEFvcL6e6mNlu0WyGXz-->知识库检索增强 + 可选大模型接口</b></div>
+              <div data-page-node-id="8I8PKHRh6LMr0TwIk6bSCm" class="kv"><span data-page-node-id="QY9SRxl6MCoeOvq9sGcuWU"><!--pnid:zHxCt6KoKkXFZQ5A7tsp13-->知识条目</span><b data-page-node-id="6jvQimQncmnFmXxgmRgVeL" id="cfgK"><!--pnid:GMOjwZNrVzuDFd6VaKuVUp-->20 个</b></div>
+              <div data-page-node-id="jzZGbHhhreOLGpXYhQu8RB" class="kv"><span data-page-node-id="kYyRQAl3MbmpGTKyrAK49V"><!--pnid:svNrsGv8725yGL9DuuPxqA-->测验题目</span><b data-page-node-id="jH18X9VTa7moSQZfQ4HKAm" id="cfgQ"><!--pnid:ezn4CZw9DxVuULBvhRzdig-->12 道</b></div>
+              <div data-page-node-id="9vBl2ThhZX18mJz2TLEwEK" class="kv"><span data-page-node-id="Tjk5CtY6hvRnluV7Gpu8SN"><!--pnid:UfCDoDhl3a1p9LYu0PVyvL-->部署方式</span><b data-page-node-id="FjXqmk5DMJQCHcdIP7UDoM"><!--pnid:UGB5TyJL59OYCqXlqj5qNs-->单文件静态页面，双击即用</b></div>
+              <div data-page-node-id="JxkSy7NYyJqm8eX4w7GU9Z" class="alert ok" style="margin-top:16px"><!--pnid:5F60qIr4XWi397bjkWH6k6-->所有学习记录仅存于本机浏览器，清除浏览器数据或点击「重置数据」即可恢复初始状态。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div data-page-node-id="SHZ6LssxACqBaMtVQQgKbi" class="modal-bg" id="modalBg"><div data-page-node-id="fMPUS16YaM8flx1DgCaTDv" class="modal" id="modalBody"></div></div>
+
+<script data-page-node-id="bddrov0hWOdlCrrGsszBWS" data-pnid-children="KZvTrPffA8sfdDLNbkaPmW">
+/* ========== 课程知识库（20 个知识点） ========== */
+const KNOWLEDGE = [
+  {id:"k01",cat:"基础概念",title:"人工智能的定义与研究范畴",keys:["人工智能","AI","定义","图灵测试","智能体","范畴"],
+   summary:"研究、开发用于模拟、延伸和扩展人类智能的理论、方法、技术及应用系统的一门技术科学。",
+   points:["符号主义、连接主义、行为主义是三大主要学派","图灵测试用于判断机器是否表现出与人类不可区分的智能","智能体（Agent）指能感知环境并采取行动以达成目标的计算实体","研究范畴涵盖搜索、知识表示、机器学习、自然语言理解、计算机视觉、机器人等"],
+   example:"语音助手根据环境输入（用户指令）感知并调用相应服务，即为一种智能体。",
+   extra:"弱人工智能聚焦特定任务，通用人工智能（AGI）强调跨领域迁移与自主推理，目前仍处于研究阶段。"},
+  {id:"k02",cat:"搜索与推理",title:"盲目搜索与启发式搜索",keys:["搜索","BFS","DFS","广度优先","深度优先","A*","启发式","状态空间"],
+   summary:"在状态空间中寻找从初始状态到目标状态的行动序列，是早期人工智能的核心方法。",
+   points:["广度优先搜索（BFS）逐层扩展，可保证找到最短路径，但空间开销大","深度优先搜索（DFS）内存占用小，但可能陷入无限分支","A* 算法综合评价 g(n)+h(n)，在可采纳启发函数下具有最优性","启发函数 h(n) 是对剩余代价的估计，决定搜索效率"],
+   example:"八数码问题可用 A* 配合曼哈顿距离作为启发函数，显著减少扩展节点数。",
+   extra:"博弈树搜索中的极小化极大（Minimax）与 α-β 剪枝是搜索思想在对抗环境中的延伸。"},
+  {id:"k03",cat:"搜索与推理",title:"知识表示与逻辑推理",keys:["知识表示","谓词逻辑","产生式规则","知识图谱","推理","专家系统"],
+   summary:"将现实世界知识形式化为机器可处理的结构，并依据推理规则得出结论。",
+   points:["命题逻辑与一阶谓词逻辑可表达事实、规则与量词","产生式规则形如 IF 条件 THEN 结论，常用于专家系统","知识图谱以（实体，关系，实体）三元组组织大规模结构化知识","前向链接从事实推结论，后向链接从目标反推所需事实"],
+   example:"专家系统规则：IF 体温>38.5℃ AND 咳嗽 THEN 建议就医检查。",
+   extra:"符号方法可解释性强，但知识获取成本高、难以处理不确定性与模糊信息。"},
+  {id:"k04",cat:"机器学习",title:"监督学习、无监督学习与强化学习",keys:["机器学习","监督学习","无监督学习","强化学习","分类","回归","聚类"],
+   summary:"机器学习通过数据自动归纳规律，按反馈形式可分为监督、无监督和强化学习三类。",
+   points:["监督学习使用带标签样本学习输入到输出的映射，用于分类与回归","无监督学习在无标签数据中发现结构，如 K-means 聚类与 PCA 降维","强化学习让智能体在与环境交互中依据奖励信号优化策略","泛化能力是评估模型的核心，需通过训练集/验证集/测试集划分检验"],
+   example:"用带标签邮件训练垃圾邮件分类器属于监督学习；对用户行为分群属于无监督学习。",
+   extra:"过拟合指模型记住训练噪声而泛化变差，可通过正则化、交叉验证与增加数据缓解。"},
+  {id:"k05",cat:"机器学习",title:"经典机器学习算法",keys:["决策树","支持向量机","SVM","朴素贝叶斯","KNN","随机森林","集成学习"],
+   summary:"经典算法在数据规模适中、可解释性要求较高的场景下仍有广泛应用。",
+   points:["决策树以信息增益或基尼系数划分特征，规则直观易解释","支持向量机（SVM）寻找最大化间隔的分类超平面，可借助核技巧处理非线性","朴素贝叶斯基于特征条件独立假设，计算高效，常用于文本分类","随机森林与梯度提升属于集成学习，通过组合多个弱学习器提升性能"],
+   example:"用朴素贝叶斯对新闻主题分类，用随机森林预测学生是否为学业预警对象。",
+   extra:"模型选择需综合数据规模、特征维度、可解释性与计算成本，并非越复杂越好。"},
+  {id:"k06",cat:"深度学习",title:"人工神经网络与反向传播",keys:["神经网络","反向传播","梯度下降","激活函数","损失函数","多层感知机"],
+   summary:"多层非线性变换赋予模型拟合复杂函数的能力，反向传播与梯度下降是其训练基础。",
+   points:["神经元计算 z=w·x+b，经 ReLU、Sigmoid 等激活函数引入非线性","损失函数度量预测与真实标签的差异，如交叉熵、均方误差","反向传播利用链式法则高效计算各参数梯度","梯度下降沿负梯度方向迭代更新参数，学习率控制步长"],
+   example:"多层感知机（MLP）可用于手写数字分类，输出层经 Softmax 得到各类别概率。",
+   extra:"深层网络易出现梯度消失或爆炸，残差连接、归一化层与合适初始化可改善训练稳定性。"},
+  {id:"k07",cat:"深度学习",title:"卷积神经网络与计算机视觉",keys:["CNN","卷积","计算机视觉","图像分类","目标检测","池化","ResNet"],
+   summary:"卷积神经网络利用局部感受野与权值共享高效提取图像层次化特征。",
+   points:["卷积核滑动提取边缘、纹理、形状等局部特征","池化层降低特征图尺寸并增强平移不变性","深层网络通过堆叠卷积块形成由低级到高级的特征层次","典型任务包括图像分类、目标检测、图像分割与OCR"],
+   example:"ResNet 通过残差块训练上百层网络，在 ImageNet 图像分类上取得突破。",
+   extra:"ViT 将图像切分为序列块并用 Transformer 建模，推动了视觉与语言模型的统一。"},
+  {id:"k08",cat:"深度学习",title:"循环神经网络与长短期记忆",keys:["RNN","LSTM","GRU","序列模型","梯度消失","时序"],
+   summary:"循环神经网络通过隐状态传递处理变长序列，LSTM/GRU 缓解长距离依赖问题。",
+   points:["RNN 按时间步共享参数，隐状态承载历史信息","标准 RNN 在长序列上易发生梯度消失，难以记忆远期信息","LSTM 引入遗忘门、输入门、输出门与细胞状态以控制信息流","GRU 以更少门控实现相近效果，计算更高效"],
+   example:"早期机器翻译与语音识别常用 LSTM 编码器—解码器结构处理变长输入输出。",
+   extra:"Transformer 凭借并行计算与自注意力机制，已在多数序列任务中取代循环结构。"},
+  {id:"k09",cat:"深度学习",title:"Transformer 与自注意力机制",keys:["Transformer","注意力","自注意力","Attention","多头注意力","位置编码"],
+   summary:"Transformer 完全基于注意力机制建模序列内任意位置的相关性，是现代大模型的基础架构。",
+   points:["自注意力通过 Query、Key、Value 计算词元间相关权重并加权聚合","多头注意力并行捕获不同语义子空间的关系","位置编码注入序列顺序信息，弥补无循环结构的不足","编码器—解码器、仅编码器（BERT）与仅解码器（GPT）是三类典型变体"],
+   example:"在句子「它」的指代消解中，自注意力可直接将高权重分配给前文对应的名词。",
+   extra:"自注意力复杂度随序列长度呈平方增长，促使 FlashAttention、稀疏注意力等高效变体发展。"},
+  {id:"k10",cat:"大语言模型",title:"大语言模型及其能力边界",keys:["大语言模型","LLM","GPT","预训练","微调","涌现","幻觉"],
+   summary:"在海量文本上自监督预训练的大规模语言模型，具备泛化的语言理解与生成能力。",
+   points:["预训练目标是预测下一个词元，学习语言知识与世界知识的统计表征","指令微调与人类反馈强化学习（RLHF）使模型更好遵循用户意图","上下文学习（In-Context Learning）无需更新参数即可完成新任务","局限包括事实幻觉、知识时效滞后、推理不稳定与不可解释性"],
+   example:"向模型提供Few-Shot示例后，它可在不重新训练的情况下完成同类格式转换任务。",
+   extra:"模型参数规模、数据质量与训练策略共同决定能力，输出应经事实核查后使用。"},
+  {id:"k11",cat:"大语言模型",title:"提示词工程",keys:["提示词","Prompt","提示词工程","Few-Shot","思维链","CoT","角色设定"],
+   summary:"通过设计输入指令的结构、上下文与示例，引导语言模型稳定输出符合预期的结果。",
+   points:["清晰角色设定 + 任务描述 + 约束条件 + 输出格式是可复用提示词骨架","Few-Shot 提供少量示例以规范风格与格式","思维链（Chain-of-Thought）要求分步推理，提升复杂问题表现","迭代优化：明确边界、拆分任务、给出反例、校验输出"],
+   example:"「你是课程助教，请用不超过150字、分三点解释A*算法，并给出一个例子」比「讲讲A*」更稳定。",
+   extra:"提示词工程成本低、见效快，但无法替代可靠的知识来源与必要的人工审核。"},
+  {id:"k12",cat:"大语言模型",title:"检索增强生成（RAG）",keys:["RAG","检索增强","向量检索","知识库","Embedding","重排","幻觉","减少幻觉"],
+   summary:"先从外部知识库检索相关文档，再将其作为上下文交由模型生成，以降低幻觉并引入最新知识。",
+   points:["离线阶段：文档切分、向量化并写入向量数据库","在线阶段：查询向量化 → 相似度检索 → 重排 → 拼接上下文 → 生成","可直接引用来源，提升答案可核验性与可追溯性","效果取决于切分粒度、检索召回率与上下文质量"],
+   example:"课程问答系统先从知识点库召回「反向传播」「梯度下降」，再组织成带引用的回答。",
+   extra:"本系统以关键词与语义加权检索实现轻量级 RAG，无需向量数据库即可本地运行。"},
+  {id:"k13",cat:"自然语言处理",title:"自然语言处理与词向量",keys:["NLP","自然语言处理","分词","词向量","Word2Vec","命名实体识别"],
+   summary:"让计算机理解、生成和处理自然语言，涵盖分词、表示、句法分析与语义理解等层次。",
+   points:["中文需先进行分词与规范化处理，再执行后续分析","词向量将词语映射为低维稠密向量，语义相近的词距离更近","Word2Vec 通过上下文预测学习静态词表示，BERT 生成上下文相关表示","常见任务：文本分类、命名实体识别、机器翻译、问答与摘要"],
+   example:"「苹果发布新手机」中命名实体识别可标出机构「苹果」与产品「新手机」。",
+   extra:"预训练语言模型已成为 NLP 的通用底座，传统特征工程逐渐被端到端表示学习取代。"},
+  {id:"k14",cat:"自然语言处理",title:"语音识别与多模态交互",keys:["语音识别","ASR","语音合成","TTS","多模态","声学模型"],
+   summary:"将语音信号转换为文本（ASR）或把文本合成为语音（TTS），是自然人机交互的关键入口。",
+   points:["传统流程包括端点检测、声学特征提取、声学模型与语言模型解码","端到端模型（如 Conformer、Whisper）直接完成语音到文本的映射","多模态模型联合处理文本、图像、音频，实现跨模态理解与生成","挑战包括噪声环境、方言口音与实时延迟"],
+   example:"在线课堂中实时字幕即由流式 ASR 生成，再结合语言模型纠错。",
+   extra:"与大模型结合后，语音交互具备上下文理解与任务编排能力。"},
+  {id:"k15",cat:"智能应用",title:"推荐系统与协同过滤",keys:["推荐系统","协同过滤","矩阵分解","冷启动","个性化","召回排序"],
+   summary:"依据用户历史行为与物品特征，预测用户偏好并推送可能感兴趣的内容。",
+   points:["基于内容的推荐利用物品属性与用户画像匹配","协同过滤利用「相似用户喜欢相似物品」的群体规律","矩阵分解将用户—物品交互矩阵分解为低维隐向量","典型流程为召回 → 粗排 → 精排 → 重排，需处理冷启动与信息茧房"],
+   example:"学习平台根据学生已完成知识点，推荐难度适配的后续课程与练习题。",
+   extra:"评估指标除准确率外，还应关注多样性、新颖性与长期用户满意度。"},
+  {id:"k16",cat:"智能应用",title:"生成式 AI 与人机协同开发",keys:["生成式AI","AIGC","人机协同","代码生成","AI编程助手","Copilot"],
+   summary:"生成式 AI 能产出文本、代码、图像等内容，推动软件开发从「手工编写」走向「人机协同」。",
+   points:["AI 擅长样板代码、框架搭建、测试用例起草与文档润色","人类负责需求定义、架构决策、正确性审查与责任承担","有效协作依赖清晰任务拆解、可验证目标与迭代式提示词","需警惕代码安全漏洞、许可合规与过度依赖"],
+   example:"开发者用 AI 生成前端页面骨架，再人工校验交互逻辑、边界条件与可访问性。",
+   extra:"人机协同的关键不是替代，而是把重复劳动交给工具，把判断与责任留给人。"},
+  {id:"k17",cat:"工程实践",title:"AI 应用系统的工程架构",keys:["工程架构","前后端","API","部署","响应式","状态管理"],
+   summary:"将模型能力封装为稳定、可用、可维护的应用服务，需要前后端协同与工程化保障。",
+   points:["前端负责交互呈现、输入校验与本地状态管理","后端或 API 网关承担鉴权、限流、模型调用与日志审计","静态单页应用适合轻量教学演示，便于部署与离线运行","可观测性、异常处理与降级策略决定实际用户体验"],
+   example:"当远程大模型不可用时，系统自动回退至本地知识引擎，保证核心问答不中断。",
+   extra:"教学原型可先用轻量架构验证功能闭环，再按真实并发与安全要求逐步演进。"},
+  {id:"k18",cat:"工程实践",title:"AI 系统测试与评估",keys:["测试","评估","准确率","响应时间","测试用例","幻觉率","用户体验"],
+   summary:"AI 系统除传统功能测试外，还需评估输出质量、稳定性、安全性与主观体验。",
+   points:["功能测试核验核心流程与边界输入是否符合预期","质量评估关注相关性与事实一致性，可建立人工标注评测集","性能评估记录平均响应时间与失败率","需设计对抗性输入，检验越权、注入与不当内容处理"],
+   example:"对问答系统设计 8 条测试用例，覆盖精准提问、模糊提问、无关提问与空输入。",
+   extra:"定量指标与定性分析结合，才能客观说明系统达到的效果与局限。"},
+  {id:"k19",cat:"伦理与安全",title:"AI 伦理、偏见与可解释性",keys:["伦理","偏见","公平性","可解释性","隐私","责任"],
+   summary:"人工智能的规模化应用带来偏见放大、隐私泄露、责任归属与可解释性等治理议题。",
+   points:["训练数据中的历史偏见会被模型学习并放大，需做公平性审计","可解释性（XAI）帮助理解模型依据，是高风险场景落地的前提","个人敏感信息需遵循最小必要原则与脱敏处理","应当明确「人在回路」，由人类对关键决策负责"],
+   example:"招聘筛选模型若历史录用数据存在性别偏差，可能输出歧视性结果，须人工复核。",
+   extra:"透明告知 AI 参与范围、保留人工申诉渠道，是负责任 AI 的基本实践。"},
+  {id:"k20",cat:"伦理与安全",title:"数据安全与提示词注入防护",keys:["安全","提示词注入","数据隐私","越权","XSS","输入校验"],
+   summary:"面向大模型的系统需同时防范传统 Web 安全漏洞与新型提示词注入风险。",
+   points:["提示词注入指用户输入企图覆盖系统指令，应通过角色隔离与输出约束缓解","前端展示模型输出需转义，防止 XSS 脚本执行","API Key 不得硬编码在公开前端代码中，生产环境应经后端代理","日志与对话记录需明确存储范围与用户控制权"],
+   example:"系统对用户输入进行长度限制与转义，并在检索增强回答中标注来源，降低误导风险。",
+   extra:"安全设计应贯穿需求、实现与测试全过程，而非上线后补救。"}
+];
+
+/* ========== 随堂测验题库（12 题） ========== */
+const QUIZ = [
+  {q:"图灵测试主要用于判断机器的哪一项能力？",o:["计算速度是否超过人类","是否能表现出与人类不可区分的智能","是否拥有自主意识","是否具备图形处理能力"],a:1,k:"k01",e:"图灵测试以对话表现能否被误认为人类作为判据，并不直接证明意识。"},
+  {q:"在可采纳启发函数条件下，能够保证找到最优路径的搜索算法是？",o:["深度优先搜索","广度优先搜索","A* 算法","随机搜索"],a:2,k:"k02",e:"A* 在启发函数可采纳且一致时具有最优性；BFS 仅在边代价相等时最优。"},
+  {q:"下列哪一项属于无监督学习任务？",o:["垃圾邮件分类","房价预测","客户分群聚类","手写数字识别"],a:2,k:"k04",e:"聚类在无标签数据中发现结构，属无监督学习；其余为监督学习。"},
+  {q:"SVM 分类器的核心思想是？",o:["最大化分类间隔","按信息增益递归划分","统计特征条件概率","对邻居投票"],a:0,k:"k05",e:"SVM 寻找使两类间隔最大的超平面，核技巧可处理非线性可分情形。"},
+  {q:"神经网络中引入激活函数的主要作用是？",o:["加快数据读取","引入非线性表达能力","减少参数数量","固定学习率"],a:1,k:"k06",e:"没有非线性激活，多层线性变换等价于单层线性变换。"},
+  {q:"卷积神经网络中权值共享带来的直接好处是？",o:["显著减少参数量并保留局部结构","完全消除过拟合","无需激活函数","支持无标签训练"],a:0,k:"k07",e:"同一卷积核在整幅图像上共享参数，降低模型复杂度并契合图像局部性。"},
+  {q:"LSTM 相对于标准 RNN 的关键改进是？",o:["用卷积替代循环","设计门控机制与细胞状态以缓解长距离依赖","只保留单向传播","取消损失函数"],a:1,k:"k08",e:"门控机制控制信息写入、遗忘与输出，改善长序列梯度消失问题。"},
+  {q:"Transformer 中自注意力机制的计算主要依赖哪三个矩阵？",o:["Query、Key、Value","输入、隐藏、输出","均值、方差、协方差","准确率、召回率、F1"],a:0,k:"k09",e:"自注意力以 Q·Kᵀ 计算相关权重，再对 V 加权求和。"},
+  {q:"大语言模型产生「看似合理但与事实不符」的回答，通常称为？",o:["过拟合","幻觉（Hallucination）","欠拟合","梯度爆炸"],a:1,k:"k10",e:"幻觉是大模型事实性错误的主要表现，需借助检索与人工核查缓解。"},
+  {q:"RAG 相较于直接向大模型提问，最主要的优势是？",o:["彻底消除所有推理错误","引入外部可溯源知识并降低幻觉","把模型体积变小","无需任何文本处理"],a:1,k:"k12",e:"RAG 通过检索外部知识提供上下文与引用依据，但不能保证完全无误。"},
+  {q:"以下哪项最符合一条规范提示词的结构？",o:["只写关键词","角色设定 + 任务描述 + 约束条件 + 输出格式","越长越好，不加约束","只提供输出示例"],a:1,k:"k11",e:"结构化设定角色、任务、约束与格式能显著提升输出稳定性。"},
+  {q:"关于人机协同开发，下列做法最恰当的是？",o:["完全照搬 AI 生成代码直接上线","由 AI 决定需求与验收标准","AI 辅助生成，人工审查逻辑、安全与责任","完全不使用 AI 工具"],a:2,k:"k16",e:"AI 提升效率，需求定义、质量把关与最终责任仍应由人承担。"}
+];
+
+const QUICK = ["什么是人工智能？","解释 A* 搜索算法","监督学习和无监督学习有什么区别？","Transformer 的自注意力是什么？","什么是提示词工程？","RAG 如何减少幻觉？"];
+
+const DEFAULT_SYS = "你是《人工智能导论》课程助教。请依据课程知识库回答学生问题，要求：1) 先给出准确定义；2) 分点说明核心要点；3) 给出一个具体例子；4) 标注所依据的知识点；5) 不编造知识库之外的结论。";
+
+/* ========== 状态管理 ========== */
+const LS = "ai_study_assistant_v1";
+let state = {turns:0,mastered:[],messages:[],quizIdx:0,quizScore:0,quizDone:false,cfg:{online:false,base:"",key:"",model:""}};
+try{const raw=localStorage.getItem(LS); if(raw) state={...state,...JSON.parse(raw)};}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+/* ========== 检索与回答生成 ========== */
+function scoreItem(item, q){
+  const ql=q.toLowerCase(); let s=0;
+  if(item.title.toLowerCase().includes(ql)) s+=16;
+  for(const k of item.keys){
+    if(ql.includes(k.toLowerCase())) s+=8+k.length*0.4;
+    else if(k.toLowerCase().includes(ql) && ql.length>=2) s+=3;
+  }
+  const chars=ql.replace(/[\s，。？！、：；""''()（）]/g,"");
+  for(let i=0;i<chars.length-1;i++){
+    const bi=chars.slice(i,i+2);
+    if(item.summary.includes(bi)||item.title.includes(bi)) s+=0.6;
+    if(item.keys.some(k=>k.includes(bi))) s+=1.2;
+  }
+  if(item.points.some(p=>p.includes(ql))) s+=4;
+  return s;
+}
+function retrieve(q){return KNOWLEDGE.map(it=>({it,s:scoreItem(it,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3)}
+function buildAnswer(q, style){
+  const hits=retrieve(q);
+  if(!hits.length){
+    return {text:"我没有在课程知识库中找到与「"+q+"」直接匹配的知识点。\n\n建议你：\n1. 换用更具体的术语重新提问，例如「A*算法」「反向传播」「RAG」；\n2. 在「知识库」页面浏览全部 20 个知识点；\n3. 若已配置在线大模型 API，可在「模型配置」中启用在线模式获取更开放的回答。",sources:[]};
+  }
+  const top=hits[0].it, lines=[];
+  lines.push("【"+top.title+"】");
+  lines.push(top.summary);
+  if(style!=="brief"){
+    lines.push("");
+    lines.push("核心要点：");
+    (style==="detail"?top.points:top.points.slice(0,3)).forEach((p,i)=>lines.push("  "+(i+1)+". "+p));
+    lines.push("");
+    lines.push("举例："+top.example);
+  }
+  if(style==="detail" && top.extra) lines.push("延伸："+top.extra);
+  if(hits.length>1){
+    lines.push("");
+    lines.push("相关知识点："+hits.slice(1).map(h=>h.it.title).join("；"));
+  }
+  return {text:lines.join("\n"),sources:hits.map(h=>h.it.title)};
+}
+async function answerQuestion(q){
+  const style=$("styleSel").value;
+  if(state.cfg.online && state.cfg.base && state.cfg.key){
+    try{
+      const url=state.cfg.base.replace(/\/$/,"")+"/chat/completions";
+      const sys=DEFAULT_SYS+"\n可参考的课程知识点："+retrieve(q).map(h=>h.it.title+"："+h.it.summary).join(" | ");
+      const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+state.cfg.key},
+        body:JSON.stringify({model:state.cfg.model||"gpt-4o-mini",messages:[{role:"system",content:sys},{role:"user",content:q}],temperature:0.3})});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      const d=await r.json();
+      const text=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+      if(!text) throw new Error("empty");
+      return {text, sources:retrieve(q).map(h=>h.it.title), online:true};
+    }catch(e){
+      return {text:"在线大模型调用失败（"+e.message+"），已自动回退本地知识引擎。\n\n"+buildAnswer(q,style).text,
+              sources:retrieve(q).map(h=>h.it.title),online:false};
+    }
+  }
+  return {...buildAnswer(q,style),online:false};
+}
+
+/* ========== 视图切换 ========== */
+const VIEWS={chat:["智能问答","基于课程知识库的检索增强问答"],knowledge:["知识库","20 个《人工智能导论》核心知识点"],
+  prompt:["提示词工坊","结构化提示词设计与效果对比"],plan:["学习计划","按目标与学时自动编排学习路径"],
+  quiz:["随堂测验","12 道单选题 · 即时反馈与解析"],config:["模型配置","本地知识引擎与在线大模型切换"]};
+function switchView(v){
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  $("view-"+v).classList.add("active");
+  $("viewTitle").textContent=VIEWS[v][0]; $("viewSub").textContent=VIEWS[v][1];
+  if(v==="quiz") renderQuiz();
+  if(v==="knowledge") renderKnowledge();
+}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-view]"); if(b) switchView(b.dataset.view)});
+
+/* ========== 聊天 ========== */
+function appendMsg(role,text,sources){
+  const div=document.createElement("div"); div.className="msg "+role;
+  const srcHtml=sources&&sources.length?'<div class="src">依据知识点：'+sources.map(s=>'<span class="tag">'+esc(s)+'</span>').join("")+'</div>':"";
+  div.innerHTML='<div class="avatar">'+(role==="ai"?"智":"我")+'</div><div class="bubble">'+esc(text)+srcHtml+'</div>';
+  $("chatBox").appendChild(div); $("chatBox").scrollTop=$("chatBox").scrollHeight;
+}
+function updateStats(){
+  $("stK").textContent=KNOWLEDGE.length; $("stQ").textContent=QUIZ.length;
+  $("stT").textContent=state.turns; $("stM").textContent=state.mastered.length;
+  $("pTurns").textContent=state.turns+" 轮";
+  const on=state.cfg.online&&state.cfg.base&&state.cfg.key;
+  $("modeBadge").className="mode-badge"+(on?" online":"");
+  $("modeBadge").lastElementChild.textContent=on?"在线大模型模式":"本地知识引擎";
+  $("pMode").textContent=on?"在线大模型模式":"本地知识引擎";
+}
+async function sendMessage(text){
+  const q=(text||$("chatInput").value).trim(); if(!q) return;
+  $("chatInput").value=""; appendMsg("user",q);
+  $("btnSend").disabled=true; $("btnSend").textContent="思考中";
+  const res=await answerQuestion(q);
+  appendMsg("ai",res.text,res.sources);
+  state.turns++; state.messages.push({q,a:res.text}); save(); updateStats();
+  $("btnSend").disabled=false; $("btnSend").textContent="发送";
+}
+$("btnSend").addEventListener("click",()=>sendMessage());
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$("btnClearChat").addEventListener("click",()=>{$("chatBox").innerHTML=""; state.messages=[]; save();});
+$("btnQuick").addEventListener("click",()=>{switchView("chat"); sendMessage(QUICK[Math.floor(Math.random()*QUICK.length)]);});
+$("quickChips").innerHTML=QUICK.map(q=>'<button class="chip" data-q="'+esc(q)+'">'+esc(q)+'</button>').join("");
+$("quickChips").addEventListener("click",e=>{const c=e.target.closest(".chip"); if(c) sendMessage(c.dataset.q)});
+
+/* ========== 知识库 ========== */
+function renderKnowledge(){
+  const kw=$("kSearch").value.trim(), cat=$("kCat").value;
+  const list=KNOWLEDGE.filter(it=>(!cat||it.cat===cat)&&(!kw||(it.title+it.summary+it.keys.join("")+it.points.join("")).toLowerCase().includes(kw.toLowerCase())));
+  $("kList").innerHTML=list.length?list.map(it=>'<div class="k-card" data-id="'+it.id+'"><span class="k-cat">'+esc(it.cat)+'</span><h4>'+esc(it.title)+'</h4><p>'+esc(it.summary)+'</p></div>').join("")
+    :'<div class="alert warn">没有匹配的知识点，请调整关键词或分类。</div>';
+}
+$("kCat").innerHTML='<option value="">全部分类</option>'+[...new Set(KNOWLEDGE.map(k=>k.cat))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+$("kSearch").addEventListener("input",renderKnowledge);
+$("kCat").addEventListener("change",renderKnowledge);
+$("btnKReset").addEventListener("click",()=>{$("kSearch").value="";$("kCat").value="";renderKnowledge()});
+$("kList").addEventListener("click",e=>{
+  const card=e.target.closest(".k-card"); if(!card) return;
+  const it=KNOWLEDGE.find(k=>k.id===card.dataset.id);
+  const known=state.mastered.includes(it.id);
+  $("modalBody").innerHTML='<div class="card-h"><div><h3>'+esc(it.title)+'</h3><p>'+esc(it.cat)+'</p></div><button class="btn sm" id="mClose">关闭</button></div><div class="card-b">'+
+    '<p><b>概述：</b>'+esc(it.summary)+'</p><p><b>核心要点：</b></p><ol>'+it.points.map(p=>'<li>'+esc(p)+'</li>').join("")+'</ol>'+
+    '<p><b>示例：</b>'+esc(it.example)+'</p><p><b>延伸：</b>'+esc(it.extra)+'</p>'+
+    '<div class="tag-row">'+it.keys.map(k=>'<span class="mini-tag">'+esc(k)+'</span>').join("")+'</div>'+
+    '<div style="margin-top:18px;display:flex;gap:8px"><button class="btn '+(known?"":"primary")+'" id="mMaster">'+(known?"取消已掌握标记":"标记为已掌握")+'</button><button class="btn" id="mAsk">就本知识点提问</button></div></div>';
+  $("modalBg").classList.add("show");
+  $("mClose").onclick=()=>$("modalBg").classList.remove("show");
+  $("mMaster").onclick=()=>{state.mastered=known?state.mastered.filter(x=>x!==it.id):[...state.mastered,it.id];save();updateStats();$("modalBg").classList.remove("show")};
+  $("mAsk").onclick=()=>{$("modalBg").classList.remove("show");switchView("chat");sendMessage("请讲解"+it.title)};
+});
+$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))$("modalBg").classList.remove("show")});
+
+/* ========== 提示词工坊 ========== */
+$("sysPrompt").value=DEFAULT_SYS;
+function finalPrompt(){return "【系统提示词】\n"+$("sysPrompt").value.trim()+"\n\n【检索增强上下文】\n"+
+  retrieve($("pQuestion").value).map(h=>"- "+h.it.title+"："+h.it.summary).join("\n")+"\n\n【用户问题】\n"+$("pQuestion").value.trim()}
+$("btnPreviewPrompt").addEventListener("click",()=>{ $("promptOut").textContent=finalPrompt(); $("promptState").textContent="完整提示词（含检索上下文）" });
+$("btnRunPrompt").addEventListener("click",()=>{
+  const old=$("styleSel").value; $("styleSel").value=$("pTpl").value;
+  const r=buildAnswer($("pQuestion").value,$("pTpl").value);
+  $("promptOut").textContent="【本地引擎试答】\n\n"+r.text+"\n\n依据知识点："+(r.sources.join("；")||"无");
+  $("promptState").textContent="试答结果"; $("styleSel").value=old;
+});
+$("btnCopyPrompt").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText($("promptOut").textContent)});
+
+/* ========== 学习计划 ========== */
+function genPlan(){
+  const weeks=Math.min(16,Math.max(2,parseInt($("planWeeks").value)||8));
+  const hours=Math.min(30,Math.max(1,parseInt($("planHours").value)||6));
+  const level=parseInt($("planLevel").value)||0;
+  const order=[...KNOWLEDGE].sort((a,b)=>KNOWLEDGE.indexOf(a)-KNOWLEDGE.indexOf(b));
+  const start=level===2?4:level===1?2:0;
+  const pool=order.slice(start);
+  const per=Math.max(1,Math.round(pool.length/weeks));
+  let html='<div class="alert ok">目标：'+esc($("planGoal").value)+' ｜ 共 '+weeks+' 周，每周约 '+hours+' 小时，计划覆盖 '+Math.min(pool.length,per*weeks)+' 个知识点。</div>'+
+    '<table><thead><tr><th>周次</th><th>学习主题</th><th>核心知识点</th><th>建议实践</th><th>学时</th></tr></thead><tbody>';
+  for(let w=0;w<weeks;w++){
+    const slice=pool.slice(w*per,(w+1)*per);
+    if(!slice.length) break;
+    html+='<tr><td>第 '+(w+1)+' 周</td><td>'+esc(slice[0].cat)+'</td><td>'+slice.map(k=>esc(k.title)).join("<br>")+'</td><td>'+
+      (w===0?'完成知识库浏览与 1 次问答':'结合「随堂测验」检验 '+(w+1)*2+' 题并整理错题')+'</td><td>'+hours+' h</td></tr>';
+  }
+  html+='</tbody></table>';
+  $("planResult").innerHTML=html;
+}
+$("btnGenPlan").addEventListener("click",genPlan);
+
+/* ========== 测验 ========== */
+function renderQuiz(){
+  const meta=$("quizMeta"), area=$("quizArea");
+  if(state.quizDone){
+    meta.textContent="测验完成 · 得分 "+state.quizScore+" / "+QUIZ.length;
+    $("quizBar").style.width="100%";
+    area.innerHTML='<div class="alert ok" style="font-size:15px"><b>完成！</b> 你答对了 '+state.quizScore+' / '+QUIZ.length+' 题，正确率 '+Math.round(state.quizScore/QUIZ.length*100)+'%。</div>'+
+      '<button class="btn primary" id="qAgain">再测一次</button>';
+    $("qAgain").onclick=()=>{state.quizIdx=0;state.quizScore=0;state.quizDone=false;save();renderQuiz()};
+    return;
+  }
+  const i=state.quizIdx, item=QUIZ[i];
+  meta.textContent="第 "+(i+1)+" / "+QUIZ.length+" 题 · 已答对 "+state.quizScore+" 题";
+  $("quizBar").style.width=(i/QUIZ.length*100)+"%";
+  area.innerHTML='<div class="quiz-q">'+(i+1)+'. '+esc(item.q)+'</div>'+
+    item.o.map((o,idx)=>'<button class="opt" data-i="'+idx+'">'+String.fromCharCode(65+idx)+'. '+esc(o)+'</button>').join("")+
+    '<div id="qFeed"></div>';
+  area.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+    const pick=parseInt(btn.dataset.i);
+    area.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+    area.querySelector('.opt[data-i="'+item.a+'"]').classList.add("right");
+    if(pick!==item.a) btn.classList.add("wrong"); else state.quizScore++;
+    const k=KNOWLEDGE.find(x=>x.id===item.k);
+    $("qFeed").innerHTML='<div class="explain"><b>'+(pick===item.a?"回答正确 ✓":"回答有误 ✗")+'</b><br>解析：'+esc(item.e)+
+      ' <br>关联知识点：'+esc(k?k.title:"")+'</div><div style="margin-top:14px"><button class="btn primary" id="qNext">'+(i+1===QUIZ.length?"查看成绩":"下一题")+'</button></div>';
+    $("qNext").onclick=()=>{state.quizIdx++; if(state.quizIdx>=QUIZ.length) state.quizDone=true; save(); updateStats(); renderQuiz()};
+  });
+}
+$("btnQuizRestart").addEventListener("click",()=>{state.quizIdx=0;state.quizScore=0;state.quizDone=false;save();renderQuiz()});
+
+/* ========== 配置 ========== */
+function loadCfg(){
+  $("cfgOnline").checked=!!state.cfg.online; $("cfgBase").value=state.cfg.base||"";
+  $("cfgKey").value=state.cfg.key||""; $("cfgModel").value=state.cfg.model||"";
+}
+$("btnSaveCfg").addEventListener("click",()=>{
+  state.cfg={online:$("cfgOnline").checked,base:$("cfgBase").value.trim(),key:$("cfgKey").value.trim(),model:$("cfgModel").value.trim()};
+  save(); updateStats(); alert("配置已保存到本机浏览器。");
+});
+$("btnClearCfg").addEventListener("click",()=>{
+  state.cfg={online:false,base:"",key:"",model:""}; save(); loadCfg(); updateStats(); alert("已清空模型配置，系统使用本地知识引擎。");
+});
+$("btnReset").addEventListener("click",()=>{
+  if(!confirm("确认重置所有对话记录、测验进度与已掌握标记？")) return;
+  state={turns:0,mastered:[],messages:[],quizIdx:0,quizScore:0,quizDone:false,cfg:state.cfg};
+  save(); $("chatBox").innerHTML=""; updateStats(); renderQuiz(); alert("已重置学习数据（模型配置保留）。");
+});
+
+/* ========== 初始化 ========== */
+loadCfg(); updateStats(); genPlan(); renderKnowledge(); renderQuiz();
+appendMsg("ai","欢迎使用智学助手！我基于《人工智能导论》课程知识库（20 个知识点）提供检索增强问答，支持知识点速查、提示词实验、学习计划编排与随堂测验。可以直接点击下方快捷提问开始。",[]);
+</script>
+</body>
+</html>
